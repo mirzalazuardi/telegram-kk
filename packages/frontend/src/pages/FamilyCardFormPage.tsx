@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { familyCardService } from '../services/family-card.service';
 import { addressService } from '../services/address.service';
 import { userService } from '../services/user.service';
-import { Address, User, CreateFamilyCardDto } from '@telegram-kk/shared';
+import type { Address, User, CreateFamilyCardDto } from '@telegram-kk/shared';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
@@ -20,7 +20,7 @@ export function FamilyCardFormPage() {
 
   const [formData, setFormData] = useState<CreateFamilyCardDto>({
     nomor_kk: '',
-    address_id: undefined,
+    address_id: 0,
     head_of_family_id: undefined,
   });
 

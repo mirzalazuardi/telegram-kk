@@ -1,5 +1,5 @@
 import api from './api';
-import { Address, CreateAddressDto, UpdateAddressDto } from '@telegram-kk/shared';
+import type { Address, CreateAddressDto, UpdateAddressDto } from '@telegram-kk/shared';
 
 export const addressService = {
   /**

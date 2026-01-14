@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { userService } from '../services/user.service';
-import { User, UpdateUserDto, BLOOD_TYPES } from '@telegram-kk/shared';
+import type { User, UpdateUserDto } from '@telegram-kk/shared';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Input } from '../components/common/Input';
 import { Select } from '../components/common/Select';
 import { Loading } from '../components/common/Loading';
+
+const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
 
 export function ProfilePage() {
   const { user: authUser } = useAuth();

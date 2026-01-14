@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { userService } from '../../services/user.service';
-import { User, CreateUserDto, BLOOD_TYPES } from '@telegram-kk/shared';
+import type { User, CreateUserDto } from '@telegram-kk/shared';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Input } from '../../components/common/Input';
@@ -9,6 +9,8 @@ import { Loading } from '../../components/common/Loading';
 import { Modal } from '../../components/common/Modal';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+
+const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
 
 export function AdminUsersPage() {
   const { user: authUser } = useAuth();
@@ -26,7 +28,7 @@ export function AdminUsersPage() {
     nik: '',
     tempat_lahir: '',
     tanggal_lahir: '',
-    golongan_darah: '',
+    golongan_darah: undefined,
     phone: '',
   });
 
@@ -58,7 +60,7 @@ export function AdminUsersPage() {
       nik: '',
       tempat_lahir: '',
       tanggal_lahir: '',
-      golongan_darah: '',
+      golongan_darah: undefined,
       phone: '',
     });
     setIsModalOpen(true);
@@ -72,7 +74,7 @@ export function AdminUsersPage() {
       nik: user.nik || '',
       tempat_lahir: user.tempat_lahir || '',
       tanggal_lahir: user.tanggal_lahir || '',
-      golongan_darah: user.golongan_darah || '',
+      golongan_darah: user.golongan_darah || undefined,
       phone: user.phone || '',
     });
     setIsModalOpen(true);
@@ -156,14 +158,7 @@ export function AdminUsersPage() {
               {filteredUsers.map((user) => (
                 <tr key={user.id} className="hover:bg-gray-50">
                   <td className="px-4 py-3">
-                    <div>
-                      <div className="font-medium">{user.name}</div>
-                      {user.isAdmin && (
-                        <span className="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded">
-                          Admin
-                        </span>
-                      )}
-                    </div>
+                    <div className="font-medium">{user.name}</div>
                   </td>
                   <td className="px-4 py-3 text-sm">{user.nik || '-'}</td>
                   <td className="px-4 py-3 text-sm">

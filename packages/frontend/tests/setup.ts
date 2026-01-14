@@ -1,4 +1,4 @@
-import { expect, afterEach } from 'vitest';
+import { afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 
@@ -8,11 +8,11 @@ afterEach(() => {
 });
 
 // Mock Telegram SDK
-global.Telegram = {
+(global as any).Telegram = {
   WebApp: {
     initData: '',
     initDataUnsafe: {},
     ready: () => {},
     close: () => {},
   },
-} as any;
+};

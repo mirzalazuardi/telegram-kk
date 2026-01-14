@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { familyCardService } from '../services/family-card.service';
-import { FamilyCard, FamilyMember } from '@telegram-kk/shared';
+import type { FamilyCardWithDetails, FamilyMemberWithUser, FamilyMember } from '@telegram-kk/shared';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Loading } from '../components/common/Loading';
@@ -11,8 +11,8 @@ import { FamilyMemberForm } from '../components/family/FamilyMemberForm';
 export function FamilyCardDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [familyCard, setFamilyCard] = useState<FamilyCard | null>(null);
-  const [members, setMembers] = useState<FamilyMember[]>([]);
+  const [familyCard, setFamilyCard] = useState<FamilyCardWithDetails | null>(null);
+  const [members, setMembers] = useState<FamilyMemberWithUser[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);

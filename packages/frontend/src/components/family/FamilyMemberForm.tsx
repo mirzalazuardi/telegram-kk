@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { familyCardService } from '../../services/family-card.service';
 import { userService } from '../../services/user.service';
-import { FamilyMember, CreateFamilyMemberDto, User, BLOOD_TYPES } from '@telegram-kk/shared';
+import type { FamilyMember, User } from '@telegram-kk/shared';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Select } from '../common/Select';
+
+const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
 
 interface FamilyMemberFormProps {
   familyCardId: number;
@@ -21,10 +23,10 @@ export function FamilyMemberForm({ familyCardId, member, onSuccess, onCancel }: 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const [formData, setFormData] = useState<CreateFamilyMemberDto>({
-    user_id: member?.user_id,
+  const [formData, setFormData] = useState({
+    user_id: member?.user_id || 0,
     relationship_type: member?.relationship_type || 'anak',
-    relationship_subtype: member?.relationship_subtype,
+    relationship_subtype: member?.relationship_subtype || undefined,
     order_index: member?.order_index || 0,
   });
 
@@ -33,7 +35,7 @@ export function FamilyMemberForm({ familyCardId, member, onSuccess, onCancel }: 
     nik: '',
     tempat_lahir: '',
     tanggal_lahir: '',
-    golongan_darah: '',
+    golongan_darah: undefined as string | undefined,
     phone: '',
     ayah_kandung_id: undefined as number | undefined,
     ibu_kandung_id: undefined as number | undefined,
@@ -63,9 +65,15 @@ export function FamilyMemberForm({ familyCardId, member, onSuccess, onCancel }: 
       // Create new user if in create mode
       if (mode === 'create') {
         const newUser = await userService.create({
-          ...newUserData,
-          ayah_kandung_id: newUserData.ayah_kandung_id || undefined,
-          ibu_kandung_id: newUserData.ibu_kandung_id || undefined,
+          name: newUserData.name,
+          telegram_id: undefined,
+          nik: newUserData.nik || undefined,
+          tempat_lahir: newUserData.tempat_lahir || undefined,
+          tanggal_lahir: newUserData.tanggal_lahir || undefined,
+          golongan_darah: newUserData.golongan_darah as any,
+          phone: newUserData.phone || undefined,
+          ayah_kandung_id: newUserData.ayah_kandung_id,
+          ibu_kandung_id: newUserData.ibu_kandung_id,
         });
         userId = newUser.id;
       }
@@ -79,14 +87,17 @@ export function FamilyMemberForm({ familyCardId, member, onSuccess, onCancel }: 
       if (member) {
         // Update existing member
         await familyCardService.updateMember(familyCardId, member.id!, {
-          ...formData,
-          user_id: userId,
+          relationship_type: formData.relationship_type as any,
+          relationship_subtype: formData.relationship_subtype,
+          order_index: formData.order_index,
         });
       } else {
         // Add new member
         await familyCardService.addMember(familyCardId, {
-          ...formData,
           user_id: userId,
+          relationship_type: formData.relationship_type as any,
+          relationship_subtype: formData.relationship_subtype,
+          order_index: formData.order_index,
         });
       }
 

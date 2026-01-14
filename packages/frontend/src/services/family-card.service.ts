@@ -1,7 +1,9 @@
 import api from './api';
-import {
+import type {
   FamilyCard,
+  FamilyCardWithDetails,
   FamilyMember,
+  FamilyMemberWithUser,
   CreateFamilyCardDto,
   UpdateFamilyCardDto,
   CreateFamilyMemberDto,
@@ -20,16 +22,16 @@ export const familyCardService = {
   /**
    * Get all family cards (user's cards or all for admin)
    */
-  async getAll(params?: { limit?: number; offset?: number }): Promise<FamilyCard[]> {
-    const response = await api.get<FamilyCard[]>('/api/family-cards', { params });
+  async getAll(params?: { limit?: number; offset?: number }): Promise<FamilyCardWithDetails[]> {
+    const response = await api.get<FamilyCardWithDetails[]>('/api/family-cards', { params });
     return response.data;
   },
 
   /**
    * Get family card by ID (includes members)
    */
-  async getById(id: number): Promise<FamilyCard & { members: FamilyMember[] }> {
-    const response = await api.get(`/api/family-cards/${id}`);
+  async getById(id: number): Promise<FamilyCardWithDetails> {
+    const response = await api.get<FamilyCardWithDetails>(`/api/family-cards/${id}`);
     return response.data;
   },
 
@@ -68,8 +70,8 @@ export const familyCardService = {
   /**
    * Get all members of a family card
    */
-  async getMembers(familyCardId: number): Promise<FamilyMember[]> {
-    const response = await api.get<FamilyMember[]>(`/api/family-cards/${familyCardId}/members`);
+  async getMembers(familyCardId: number): Promise<FamilyMemberWithUser[]> {
+    const response = await api.get<FamilyMemberWithUser[]>(`/api/family-cards/${familyCardId}/members`);
     return response.data;
   },
 

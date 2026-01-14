@@ -1,5 +1,5 @@
 import api from './api';
-import { User, CreateUserDto, UpdateUserDto } from '@telegram-kk/shared';
+import type { User, CreateUserDto, UpdateUserDto } from '@telegram-kk/shared';
 
 export const userService = {
   /**

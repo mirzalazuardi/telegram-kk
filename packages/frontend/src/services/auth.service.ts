@@ -1,5 +1,5 @@
 import api from './api';
-import { AuthResponse, AuthUser } from '@telegram-kk/shared';
+import type { AuthResponse, AuthUser } from '@telegram-kk/shared';
 
 export const authService = {
   /**

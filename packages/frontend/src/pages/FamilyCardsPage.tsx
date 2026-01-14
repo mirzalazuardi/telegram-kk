@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { familyCardService } from '../services/family-card.service';
-import { FamilyCard } from '@telegram-kk/shared';
+import type { FamilyCardWithDetails } from '@telegram-kk/shared';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Loading } from '../components/common/Loading';
@@ -10,7 +10,7 @@ import { useAuth } from '../contexts/AuthContext';
 export function FamilyCardsPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [familyCards, setFamilyCards] = useState<FamilyCard[]>([]);
+  const [familyCards, setFamilyCards] = useState<FamilyCardWithDetails[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
 

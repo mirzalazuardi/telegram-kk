@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { addressService } from '../../services/address.service';
-import { Address, CreateAddressDto } from '@telegram-kk/shared';
+import type { Address, CreateAddressDto } from '@telegram-kk/shared';
 import { Card } from '../../components/common/Card';
 import { Button } from '../../components/common/Button';
 import { Input } from '../../components/common/Input';
@@ -72,8 +72,8 @@ export function AdminAddressesPage() {
       city: address.city,
       district: address.district,
       sub_district: address.sub_district,
-      rt: address.rt,
-      rw: address.rw,
+      rt: address.rt || '',
+      rw: address.rw || '',
       street_address: address.street_address,
       postal_code: address.postal_code || '',
     });

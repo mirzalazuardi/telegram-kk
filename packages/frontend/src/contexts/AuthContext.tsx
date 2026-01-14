@@ -1,7 +1,8 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import { retrieveLaunchParams } from '@telegram-apps/sdk';
 import { authService } from '../services/auth.service';
-import { AuthUser } from '@telegram-kk/shared';
+import type { AuthUser } from '@telegram-kk/shared';
 
 interface AuthContextType {
   user: AuthUser | null;
