@@ -3,9 +3,7 @@ import path from 'path';
 import { initDatabase } from '../config/database';
 import { env } from '../config/env';
 
-async function runMigrations() {
-  console.log('Running database migrations...');
-
+export async function runMigrations() {
   const db = initDatabase();
   const migrationsDir = path.join(__dirname, 'migrations');
 
@@ -22,33 +20,45 @@ async function runMigrations() {
       .sort();
 
     if (files.length === 0) {
-      console.log('No migration files found.');
+      if (env.NODE_ENV !== 'test') {
+        console.log('No migration files found.');
+      }
       return;
     }
 
-    console.log(`Found ${files.length} migration file(s)`);
+    if (env.NODE_ENV !== 'test') {
+      console.log(`Running ${files.length} migration(s)...`);
+    }
 
     for (const file of files) {
-      console.log(`\nRunning migration: ${file}`);
       const filePath = path.join(migrationsDir, file);
       const sql = fs.readFileSync(filePath, 'utf-8');
 
       await db.runMigration(sql);
-      console.log(`✓ ${file} completed successfully`);
+
+      if (env.NODE_ENV !== 'test') {
+        console.log(`✓ ${file}`);
+      }
     }
 
-    console.log('\n✓ All migrations completed successfully!');
+    if (env.NODE_ENV !== 'test') {
+      console.log('✓ Migrations completed');
+    }
   } catch (error) {
-    console.error('\n✗ Migration failed:', error);
-    process.exit(1);
-  } finally {
-    await db.close();
+    console.error('Migration failed:', error);
+    throw error;
   }
 }
 
 // Run migrations if this file is executed directly
 if (require.main === module) {
-  runMigrations();
+  runMigrations()
+    .then(() => {
+      console.log('Done!');
+      process.exit(0);
+    })
+    .catch((error) => {
+      console.error('Error:', error);
+      process.exit(1);
+    });
 }
-
-export { runMigrations };
