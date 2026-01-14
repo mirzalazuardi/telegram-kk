@@ -1,45 +1,39 @@
-import Database from 'better-sqlite3';
 import { env } from './env';
-import path from 'path';
-import fs from 'fs';
+import { DatabaseAdapter } from './database.interface';
+import { SQLiteAdapter } from './database.sqlite';
+import { PostgresAdapter } from './database.postgres';
 
-let db: Database.Database | null = null;
+let dbAdapter: DatabaseAdapter | null = null;
 
-export function initDatabase(): Database.Database {
-  if (db) {
-    return db;
+export function initDatabase(): DatabaseAdapter {
+  if (dbAdapter) {
+    return dbAdapter;
   }
 
-  // Ensure data directory exists
-  const dataDir = path.dirname(env.DATABASE_PATH);
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
+  if (env.DATABASE_TYPE === 'postgres') {
+    if (!env.DATABASE_URL) {
+      throw new Error('DATABASE_URL is required for PostgreSQL');
+    }
+    dbAdapter = new PostgresAdapter(env.DATABASE_URL);
+    console.log('✓ Database initialized: PostgreSQL');
+  } else {
+    dbAdapter = new SQLiteAdapter(env.DATABASE_PATH);
+    console.log('✓ Database initialized: SQLite');
   }
 
-  // Initialize database
-  db = new Database(env.DATABASE_PATH);
-
-  // Enable foreign keys
-  db.pragma('foreign_keys = ON');
-
-  // Enable WAL mode for better concurrency
-  if (env.NODE_ENV === 'production') {
-    db.pragma('journal_mode = WAL');
-  }
-
-  return db;
+  return dbAdapter;
 }
 
-export function getDatabase(): Database.Database {
-  if (!db) {
+export function getDatabase(): DatabaseAdapter {
+  if (!dbAdapter) {
     throw new Error('Database not initialized. Call initDatabase() first.');
   }
-  return db;
+  return dbAdapter;
 }
 
-export function closeDatabase(): void {
-  if (db) {
-    db.close();
-    db = null;
+export async function closeDatabase(): Promise<void> {
+  if (dbAdapter) {
+    await dbAdapter.close();
+    dbAdapter = null;
   }
 }

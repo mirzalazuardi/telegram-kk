@@ -1,7 +1,7 @@
 export interface User {
   id: number;
-  telegram_id: string;
-  nik: string;
+  telegram_id: string | null;
+  nik: string | null;
   name: string;
   tempat_lahir: string | null;
   tanggal_lahir: string | null; // ISO date string
@@ -16,8 +16,8 @@ export interface User {
 export type BloodType = 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
 
 export interface CreateUserDto {
-  telegram_id: string;
-  nik: string;
+  telegram_id?: string;
+  nik?: string;
   name: string;
   tempat_lahir?: string;
   tanggal_lahir?: string;
