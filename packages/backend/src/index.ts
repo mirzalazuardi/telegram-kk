@@ -4,12 +4,27 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import { env, validateEnv } from './config/env';
 import { initDatabase } from './config/database';
+import { runMigrations } from './database/migrate';
+
+// Import routes
+import authRoutes from './routes/auth.routes';
+import userRoutes from './routes/user.routes';
+import addressRoutes from './routes/address.routes';
+import familyCardRoutes from './routes/family-card.routes';
 
 // Validate environment variables
 validateEnv();
 
 // Initialize database
 initDatabase();
+
+// Run migrations
+if (env.NODE_ENV !== 'test') {
+  runMigrations().catch((error) => {
+    console.error('Migration failed:', error);
+    process.exit(1);
+  });
+}
 
 // Create Express app
 const app: Express = express();
@@ -44,6 +59,11 @@ app.get('/api', (_req: Request, res: Response) => {
     version: '1.0.0',
   });
 });
+
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/addresses', addressRoutes);
+app.use('/api/family-cards', familyCardRoutes);
 
 // 404 handler
 app.use((_req: Request, res: Response) => {
