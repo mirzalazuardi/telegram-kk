@@ -1,44 +1,57 @@
-import { useState, useEffect } from 'react';
-import { init, retrieveLaunchParams } from '@telegram-apps/sdk';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { HomePage } from './pages/HomePage';
+import { ProfilePage } from './pages/ProfilePage';
+import { FamilyCardsPage } from './pages/FamilyCardsPage';
+import { FamilyCardDetailPage } from './pages/FamilyCardDetailPage';
+import { FamilyCardFormPage } from './pages/FamilyCardFormPage';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
+import { AdminAddressesPage } from './pages/admin/AdminAddressesPage';
+import { Loading } from './components/common/Loading';
 
-function App() {
-  const [initData, setInitData] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    try {
-      // Initialize Telegram SDK
-      init();
-      
-      // Get launch parameters
-      const launchParams = retrieveLaunchParams();
-      setInitData(launchParams.initData);
-    } catch (error) {
-      console.error('Failed to initialize Telegram SDK:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+function AppRoutes() {
+  const { user, isLoading } = useAuth();
 
   if (isLoading) {
-    return <div className="loading">Initializing...</div>;
+    return <Loading message="Menginisialisasi aplikasi..." />;
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-100">
+        <div className="bg-white p-8 rounded-lg shadow-md text-center">
+          <h2 className="text-xl font-semibold mb-2">Akses Ditolak</h2>
+          <p className="text-gray-600">
+            Aplikasi ini hanya dapat diakses melalui Telegram.
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="app">
-      <header className="header">
-        <h1>Kartu Keluarga Management</h1>
-      </header>
-      <main className="main">
-        <p>Welcome to District Resident Management System</p>
-        {initData && (
-          <div className="user-info">
-            <p>User ID: {initData.user?.id}</p>
-            <p>Username: {initData.user?.username || 'N/A'}</p>
-          </div>
-        )}
-      </main>
+    <div className="min-h-screen bg-gray-100">
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/family-cards" element={<FamilyCardsPage />} />
+        <Route path="/family-cards/new" element={<FamilyCardFormPage />} />
+        <Route path="/family-cards/:id" element={<FamilyCardDetailPage />} />
+        <Route path="/admin/users" element={<AdminUsersPage />} />
+        <Route path="/addresses" element={<AdminAddressesPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 
